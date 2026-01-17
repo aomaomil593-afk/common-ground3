@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>COMMON GROUND | พรรคสภานักเรียน</title>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --blue: #0056b3; --blue-dark: #003d80; --yellow: #ffd700; 
+            --white: #ffffff; --danger: #ff4757; --success: #2ed573; --gray: #a4b0be;
+        }
+        * { box-sizing: border-box; font-family: 'Kanit', sans-serif; -webkit-tap-highlight-color: transparent; }
+        body { margin: 0; background: #f0f2f5; color: #2f3542; min-height: 100vh; background-image: radial-gradient(circle at top right, #e0eafc, #f4f7f9); }
+
+        /* Navigation */
+        nav { background: var(--blue); color: white; padding: 0 5%; height: 70px; display: flex; justify-content: space-between; align-items: center; border-bottom: 4px solid var(--yellow); position: sticky; top: 0; z-index: 1000; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+        .nav-links span { cursor: pointer; font-size: 0.85rem; padding: 10px; border-radius: 12px; transition: 0.3s; }
+        .nav-links span:hover { background: rgba(255,255,255,0.1); }
+
+        /* Layout */
+        .page { display: none; padding: 20px 5%; max-width: 650px; margin: auto; animation: fadeInUp 0.4s ease; }
+        .active { display: block; }
+        @keyframes fadeInUp { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+
+        .hero-banner { background: linear-gradient(135deg, var(--blue-dark), var(--blue)); color: white; padding: 50px 25px; border-radius: 30px; text-align: center; margin-bottom: 25px; box-shadow: 0 10px 25px rgba(0,86,179,0.3); border: 2px solid var(--yellow); position: relative; }
+        .status-pill { display: inline-block; background: var(--yellow); color: var(--blue); padding: 5px 15px; border-radius: 20px; font-weight: 600; font-size: 0.8rem; margin-bottom: 15px; }
+        
+        .box { background: var(--white); padding: 22px; border-radius: 22px; box-shadow: 0 5px 15px rgba(0,0,0,0.05); margin-bottom: 20px; border: 1px solid #eee; }
+        .home-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 25px; }
+        .action-card { background: white; padding: 20px 10px; border-radius: 20px; text-align: center; box-shadow: 0 4px 10px rgba(0,0,0,0.05); cursor: pointer; transition: 0.3s; border-bottom: 4px solid var(--blue); }
+        .action-card:active { transform: scale(0.95); }
+
+        input, select, textarea { width: 100%; padding: 14px; margin: 10px 0; border: 1px solid #ddd; border-radius: 14px; font-size: 1rem; }
+        button { background: var(--blue); color: white; border: none; padding: 15px; border-radius: 14px; cursor: pointer; font-weight: 600; width: 100%; }
+        .btn-yellow { background: var(--yellow); color: var(--blue); }
+        .btn-danger { background: var(--danger); }
+        
+        /* Badge Status */
+        .badge { padding: 4px 12px; border-radius: 50px; font-size: 0.75rem; font-weight: 600; }
+        .pending { background: #ffeaa7; color: #d35400; }
+        .done { background: #55efc4; color: #00b894; }
+
+        #adminLock { display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.8); z-index:2000; justify-content:center; align-items:center; backdrop-filter:blur(8px); }
+    </style>
+<div id="adminLock">
+    <div class="box" style="width:90%; max-width:320px; text-align:center;">
+        <h3 style="color:var(--blue); margin-top:0;">🔐 ยืนยันสิทธิ์สภา</h3>
+        <input type="text" id="userInput" placeholder="ชื่อผู้ใช้งาน">
+        <input type="password" id="passInput" placeholder="รหัสผ่าน">
+        <button onclick="authAdmin()">เข้าสู่ระบบ</button>
+        <button onclick="hideLock()" style="background:none; color:var(--gray); margin-top:10px;">ยกเลิก</button>
+    </div>
+</div>
+
+<nav>
+    <div style="font-weight:600; color:var(--yellow); cursor:pointer;" onclick="go('home')">COMMON GROUND</div>
+    <div class="nav-links">
+        <span onclick="go('home')">หน้าแรก</span>
+        <span onclick="go('report')">แจ้งเรื่อง</span>
+        <span onclick="go('ideas')">ไอเดีย</span>
+        <span onclick="go('admin')">⚙️</span>
+    </div>
+</nav>
+
+<div id="home" class="page active">
+    <div class="hero-banner">
+        <div class="status-pill">📢 พรรคเบอร์ 1</div>
+        <h1 id="pTitle">COMMON GROUND</h1>
+        <p id="pDesc">"รับฟังทุกเสียง เพื่อโรงเรียนของเรา"</p>
+    </div>
+
+    <div class="home-grid">
+        <div class="action-card" onclick="go('ideas')"><div>💡</div><b>เสนอกิจกรรม</b></div>
+        <div class="action-card" onclick="go('report')"><div>📢</div><b>แจ้งปัญหา</b></div>
+    </div>
+
+       <div class="box">
+         <h3 style="margin-top:0; color:var(--blue);">🗞️ ข่าวสารล่าสุด</h3>
+         <div id="newsFeed"></div>
+       </div>
+</div>
+
+<div id="ideas" class="page">
+    <div class="box">
+        <h3>💡 แบ่งปันไอเดียใหม่</h3>
+        <input type="text" id="iTitle" placeholder="หัวข้อไอเดีย">
+        <textarea id="iDesc" placeholder="อธิบายสั้นๆ..." rows="3"></textarea>
+        <button onclick="pushIdea()" class="btn-yellow">ส่งไอเดีย</button>
+    </div>
+    <div id="ideaBoard"></div>
+</div>
+
+<div id="admin" class="page">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+        <h2 style="margin:0;">🛠️ จัดการระบบ</h2>
+        <button onclick="logout()" style="width:auto; padding:5px 15px;" class="btn-danger">ออก</button>
+    </div>
+   <div class="box">
+        <h3>📢 จัดการข่าว</h3>
+        <input type="text" id="nT" placeholder="หัวข้อข่าวสาร">
+        <button onclick="pushNews()" class="btn-orange">ลงประกาศ</button>
+        <div id="adminNews" style="margin-top:10px;"></div>
+    </div>
+    <div class="box">
+        <h3>📋 รายการแจ้งปัญหาจากนักเรียน</h3>
+        <div id="adminReports"></div>
+    </div>
+
+    <div class="box">
+        <h3>👤 จัดการสมาชิกสภา</h3>
+        <input type="text" id="mN" placeholder="ชื่อ-นามสกุล">
+        <input type="text" id="mR" placeholder="ตำแหน่ง">
+        <button onclick="pushMember()" class="btn-yellow">เพิ่มรายชื่อ</button>
+        <div id="adminMembers" style="margin-top:10px;"></div>
+    </div>
+</div>
+<div id="members" class="page">
+    <h2 style="text-align:center; color:var(--blue);">คณะกรรมการสภา</h2>
+    <div id="memberGrid" class="member-grid"></div>
+</div>
+
+<div id="report" class="page">
+    <div class="box">
+        <h2 style="margin-top:0;">📢 แจ้งปัญหา/ร้องเรียน</h2>
+        <input type="text" id="rTopic" placeholder="สถานที่ (เช่น ห้องน้ำอาคาร 1)">
+        <select id="rUrgent">
+            <option value="ทั่วไป">🟢 เรื่องทั่วไป</option>
+            <option value="ด่วน">🔴 เรื่องด่วน</option>
+        </select>
+        <textarea id="rDesc" placeholder="รายละเอียดหรือระบุสถานที่..." rows="3"></textarea>
+        <button onclick="pushReport()" class="btn-orange">ส่งข้อมูลให้สภา</button>
+    </div>
+</div>
+
+<div id="ideas" class="page">
+    <div class="box">
+        <h2 style="margin-top:0;">💡 เสนอไอเดียใหม่</h2>
+        <input type="text" id="iTitle" placeholder="หัวข้อไอเดีย">
+        <textarea id="iDesc" placeholder="อธิบายไอเดียของคุณ..." rows="3"></textarea>
+        <button onclick="pushIdea()">โพสต์ไอเดีย</button>
+    </div>
+    <div id="ideaBoard"></div>
+</div>
+
+<div id="admin" class="page">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+        <h2 style="margin:0;">🛠️ แผงควบคุม</h2>
+        <button onclick="logout()" class="btn-danger">ออกจากระบบ</button>
+    </div>
+
+    <div class="box">
+        <h3>📢 จัดการข่าว</h3>
+        <input type="text" id="nT" placeholder="หัวข้อข่าวสาร">
+        <button onclick="pushNews()" class="btn-orange">ลงประกาศ</button>
+        <div id="adminNews" style="margin-top:10px;"></div>
+    </div>
+</div>
+
+<script>
+    // รหัสผ่าน: 02495
+    const ADMIN_PASS = "02495";
+    let isAuthed = sessionStorage.getItem('isAuthed') === 'true';
+
+    // โหลดฐานข้อมูล
+    let db = JSON.parse(localStorage.getItem('cg_db_final')) || {
+        news: [], ideas: [], reports: [], members: []
+    };
+
+    // ฟังก์ชันบันทึกและแสดงผล (สำคัญที่สุด)
+    function save() {
+        localStorage.setItem('cg_db_final', JSON.stringify(db));
+        render();
+    }
+
+    function go(p) {
+        if(p === 'admin' && !isAuthed) { showLock(); return; }
+        document.querySelectorAll('.page').forEach(page => page.classList.remove('active'));
+        document.getElementById(p).classList.add('active');
+        window.scrollTo(0,0);
+    }
+
+    function showLock() { document.getElementById('adminLock').style.display = 'flex'; }
+    function hideLock() { document.getElementById('adminLock').style.display = 'none'; }
+    function authAdmin() {
+        if(document.getElementById('passInput').value === ADMIN_PASS) {
+            isAuthed = true; sessionStorage.setItem('isAuthed', 'true');
+            hideLock(); go('admin');
+        } else { alert('รหัสผิด!'); }
+    }
+    function logout() { sessionStorage.clear(); location.reload(); }
+
+    // --- ระบบส่งข้อมูล (Logic) ---
+    function pushNews() {
+        const t = document.getElementById('nT').value.trim();
+        if(t) {
+            db.news.push({ id: Date.now(), title: t, date: new Date().toLocaleDateString('th-TH') });
+            document.getElementById('nT').value = ''; // ล้างช่อง
+            save();
+        }
+    }
+
+    function pushMember() {
+        const n = document.getElementById('mN').value.trim();
+        const r = document.getElementById('mR').value.trim();
+        if(n && r) {
+            db.members.push({ id: Date.now(), name: n, role: r });
+            document.getElementById('mN').value = '';
+            document.getElementById('mR').value = '';
+            save();
+        }
+    }
+
+    function pushIdea() {
+        const t = document.getElementById('iTitle').value.trim();
+        const d = document.getElementById('iDesc').value.trim();
+        if(t && d) {
+            db.ideas.push({ id: Date.now(), title: t, desc: d, votes: 0 });
+            document.getElementById('iTitle').value = '';
+            document.getElementById('iDesc').value = '';
+            save();
+            alert('โพสต์ไอเดียแล้ว!');
+        } else { alert('กรุณากรอกให้ครบ'); }
+    }
+
+    function pushReport() {
+        const t = document.getElementById('rTopic').value.trim();
+        const d = document.getElementById('rDesc').value.trim();
+        if(t && d) {
+            db.reports.push({ id: Date.now(), topic: t, desc: d, urgent: document.getElementById('rUrgent').value });
+            document.getElementById('rTopic').value = '';
+            document.getElementById('rDesc').value = '';
+            save();
+            alert('ส่งเรื่องแล้ว!');
+            go('home');
+        } else { alert('กรุณากรอกให้ครบ'); }
+    }
+
+    function vote(id) {
+        const item = db.ideas.find(x => x.id === id);
+        if(item) { item.votes++; save(); }
+    }
+
+    function del(type, id) {
+        if(confirm('ลบข้อมูล?')) {
+            db[type] = db[type].filter(x => x.id !== id);
+            save();
+        }
+    }
+
+    // --- ระบบแสดงผล (Render) ---
+    function render() {
+        // ข่าวหน้าแรก
+        document.getElementById('newsFeed').innerHTML = db.news.slice().reverse().map(n => `
+            <div style="margin-bottom:10px; border-left:4px solid var(--orange); padding-left:10px;">
+                <small>${n.date}</small><br><b>${n.title}</b>
+            </div>`).join('') || 'ไม่มีข่าว';
+
+        // ข่าวหน้า Admin
+        document.getElementById('adminNews').innerHTML = db.news.slice().reverse().map(n => `
+            <div style="display:flex; justify-content:space-between; margin-bottom:5px; font-size:0.8rem;">
+                <span>${n.title}</span><a onclick="del('news',${n.id})" style="color:red; cursor:pointer;">ลบ</a>
+            </div>`).join('');
+
+        // สมาชิก
+        document.getElementById('memberGrid').innerHTML = db.members.map(m => `
+            <div class="member-card"><b>${m.name}</b><small>${m.role}</small></div>`).join('');
+        
+        document.getElementById('adminMembers').innerHTML = db.members.map(m => `
+            <div style="display:flex; justify-content:space-between; margin-bottom:5px; font-size:0.8rem;">
+                <span>${m.name}</span><a onclick="del('members',${m.id})" style="color:red; cursor:pointer;">ลบ</a>
+            </div>`).join('');
+
+        // ไอเดีย
+        document.getElementById('ideaBoard').innerHTML = db.ideas.sort((a,b)=>b.votes-a.votes).map(i => `
+            <div class="box">
+                <b>${i.title}</b><p style="font-size:0.8rem; color:#666;">${i.desc}</p>
+                <button onclick="vote(${i.id})" class="btn-orange" style="width:auto; padding:5px 15px;">เห็นด้วย (${i.votes})</button>
+            </div>`).join('');
+
+        // รายการแจ้งปัญหา (Admin)
+        document.getElementById('adminReports').innerHTML = db.reports.slice().reverse().map(r => `
+            <div style="font-size:0.8rem; border-bottom:1px solid #eee; padding:10px 0;">
+                <b>[${r.urgent}] ${r.topic}</b><br>${r.desc}
+                <br><a onclick="del('reports',${r.id})" style="color:red; cursor:pointer;">ลบรายการนี้</a>
+            </div>`).join('') || 'ไม่มีเรื่องแจ้ง';
+    }
+
+    window.onload = render;
+</script>
+
+<script>
+const DATABASE_URL = "ใส่_URL_ที่ได้จาก_Apps_Script_ที่นี่";
+
+
+async function loadData() {
+    try {
+        const response = await fetch(DATABASE_URL);
+        const remoteData = await response.json();
+        if (remoteData) db = remoteData;
+        render();
+    } catch (e) { console.log("กำลังโหลดข้อมูล..."); }
+}
+
+async function save() {
+    render(); // แสดงผลที่หน้าจอก่อนเพื่อความเร็ว
+
+    const types = ['news', 'ideas', 'reports', 'members'];
+    for (let type of types) {
+        await fetch(DATABASE_URL, {
+            method: 'POST',
+            body: JSON.stringify({ type: type, data: db[type] })
+        });
+    }
+}
+
+// ปรับปรุงตอนเริ่มเว็บ
+window.onload = () => {
+    loadData(); // โหลดจากออนไลน์
+    setInterval(loadData, 30000); // อัปเดตข้อมูลอัตโนมัติทุก 30 วินาที
+};
+</script>
+</head>
+<body>
